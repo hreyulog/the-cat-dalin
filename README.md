@@ -2,11 +2,11 @@
 
 [**和大林玩 · Pet Dalin**](https://hreyulog.github.io/the-cat-dalin/)
 
-大林是一只灰白虎斑猫，四只白袜子，鼻梁上有一道白。2018 年 6 月 13 日，它来到了家里。
+大林是一只灰白虎斑猫，四只白袜子，鼻梁上有一道白。2018 年 6 月 13 日，一群来自中亚的邻居小朋友把他送给了现在的家人。
 
-点左上角的「关于大林」，可以看大林的故事和歌曲介绍。在猫身上轻轻划过，试试揉耳尖、挠下巴、碰肉垫或顺着背毛撸。大林会眯眼、歪头、摆尾巴。音乐和呼噜声默认关闭，可以分别打开。切换中英文不会打断播放。
+点「逗猫」让大林歪头、打招呼、蹭脸或甩尾巴。反复点「侧脸」可以切换左右两边的斜侧面和正侧面。点左上角的「关于大林」，可以看大林的故事和歌曲介绍。在猫身上轻轻划过，试试揉耳尖、挠下巴、碰肉垫或顺着背毛撸。大林会眯眼、歪头、摆尾巴。音乐和呼噜声默认关闭，可以分别打开。切换中英文不会打断播放。
 
-Dalin is a gray and white tabby with four white socks. Tap **EN** to switch languages, then **Meet Dalin** for the story and song credits. Try rubbing a cheek or scratching under the chin. Tap **Music** or **Purr** to turn each sound on or off.
+Dalin is a gray and white tabby with four white socks. Tap **Play** to try four actions, or **Side** repeatedly to see both profiles. Tap **EN** to switch languages, then **Meet Dalin** for the story and song credits. Try rubbing a cheek or scratching under the chin. Tap **Music** or **Purr** to turn each sound on or off.
 
 | 操作 · Action | 触屏或鼠标 · Touch or mouse | 键盘 · Key |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ Dalin is a gray and white tabby with four white socks. Tap **EN** to switch lang
 
 ## 运行 · Run
 
-用支持 WebGL 2 的浏览器访问。项目没有后端、外部字体或 CDN 依赖。亲密度只保留在当前页面，语言偏好保存在浏览器本地。支持分段请求的服务器按需加载音乐，其他服务器会提前缓存音轨以支持拖动进度。
+用支持 WebGL 2 的浏览器访问。模型、字体和音乐均在本地加载。亲密度只保留在当前页面，语言偏好保存在浏览器本地。支持分段请求的服务器按需加载音乐，其他服务器会提前缓存音轨以支持拖动进度。
 
 在项目根目录执行以下命令，打开 [本地页面](http://127.0.0.1:8000/)。
 
@@ -39,7 +39,7 @@ Dalin is a gray and white tabby with four white socks. Tap **EN** to switch lang
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-GitHub Pages 可直接从 `main` 分支的 `/ (root)` 发布，无需安装依赖或编译。
+GitHub Pages 可直接从 `gh-pages` 分支的 `/ (root)` 发布，无需安装依赖或编译。
 
 ## 模型与交互 · Model and interaction
 
@@ -49,6 +49,12 @@ GitHub Pages 可直接从 `main` 分支的 `/ (root)` 发布，无需安装依�
 - `app.js` 使用 WebGL 2 渲染模型，并根据触摸点下方的三维表面判断部位。
 - `motion.js` 控制呼吸、眨眼、耳朵、爪尖和尾巴的动作。`purr.js` 在本地合成呼噜声。
 - `index.html`、`style.css` 和 `dalin.js` 负责界面、语言切换、介绍、音乐播放和减少动态效果偏好。
+
+## 访客统计 · Visitor counts
+
+仅在 `https://hreyulog.github.io/the-cat-dalin/` 和同目录的 `index.html` 启用。点「关于大林」查看本页的估算访客数与浏览次数。页面首次可见时请求一次[不蒜子](https://busuanzi.9420.ltd/)的统计接口，仅使用页面级数据。链接参数和片段、互动内容与音乐播放记录不会随请求发送。第三方服务能接收 IP、浏览器信息及固定页面地址。网站不会为统计存储访客标识，不加载第三方脚本。浏览器声明 DNT 或 GPC 时跳过。服务不可用时计数显示为破折号。
+
+Only this GitHub Pages project counts visitors and page views. The external counting service receives the canonical page URL, IP address and browser information. Visitor totals are estimates. Model rendering, audio and gestures work independently.
 
 ## 许可 · License
 

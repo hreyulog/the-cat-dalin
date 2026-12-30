@@ -5,11 +5,14 @@ window.Dalin = (() => {
   const elements = [...document.querySelectorAll('[data-i]')];
   const chinese = Object.fromEntries(elements.map(n => [n.dataset.i,n.textContent]));
   const english = {
+    play:'Play', tilt:'Head tilt', greet:'Say hi', nuzzle:'Nuzzle', sway:'Tail flick',
+    visitors:'Visitors', views:'Page views', counting:'Loading counts…', unavailable:'Counts unavailable',
+    privacy:'Busuanzi estimates visitors to this page. It receives the page address, IP address and browser information.',
     meet:'Meet Dalin', music:'Music', purr:'Purr', stroke:'Pet Dalin', spin:'Drag outside to turn',
     wheel:'Scroll to zoom', touch:'Pinch to zoom', home:'Full', face:'Face', side:'Side',
     back:'Back', paws:'Paws', pads:'Pads', reset:'Reset', bioTitle:'Hi, I’m Dalin',
     birthday:'Birthday', birthDate:'Unknown', adopt:'Home since', arrival:'Jun 13, 2018',
-    story:'My birthday is a mystery, but my family remembers the day I came home. Can’t find me? Check your slippers. Both my white front paws fit in one.',
+    story:'A group of kids from Central Asia lived in our neighborhood. On June 13, 2018, they gave me to my family. Nobody knows my exact birthday, but my family remembers the day we met. Can’t find me? Check your slippers. Both my white front paws fit in one.',
     lullaby:'Dalin’s lullaby', name:'Little Kitty’s Goodnight Dream', words:'Words & music', arrange:'Arrangement',
     songStory:'In a dream, a little cat swims with fish and soars above the clouds with birds. When a light comes on in a cottage far away, it’s time to go home.'
   };
@@ -32,6 +35,8 @@ window.Dalin = (() => {
     fond:['有点喜欢你','I like you'], relax:['好放松呀','So relaxed…'], stay:['黏上你了','Stay with me'], love:['最喜欢你啦','You’re my favorite']
   };
   const phrases = {
+    tilt:[['叫我吗？','You called?']], greet:[['嗨，碰个爪','Hi, paw five!']],
+    nuzzle:[['蹭蹭你','Nuzzle, nuzzle']], sway:[['看我的小尾巴','Watch my tail!']],
     head:[['头顶好舒服','That feels nice'],['再摸一下嘛','More, please'],['就这里，喵～','Right there!']],
     chin:[['下巴再挠挠','Chin scratches!'],['舒服到眯眼','So dreamy…'],['呼噜呼噜…','Purrrrr…']],
     ear:[['耳朵有点痒','That tickles!'],['耳朵动了动','Ear wiggle!']],
@@ -140,4 +145,41 @@ window.Dalin = (() => {
     react(zone){const list=phrases[zone];response=list[Math.floor(Math.random()*list.length)];by('reply').textContent=response[+en];},
     rest(score){response=labels[score>=99?'love':score>=76?'stay':score>=51?'relax':score>=32?'fond':'more'];by('reply').textContent=response[+en];}
   };
+})();
+
+/* Only the canonical project page counts visits. All other builds stay local. */
+(async function countPage(){
+  const site='https://hreyulog.github.io', path='/the-cat-dalin/';
+  if(location.origin!==site || ![path,path+'index.html'].includes(location.pathname))return;
+  const stats=document.getElementById('visits');
+  if(!stats || navigator.globalPrivacyControl || navigator.doNotTrack==='1')return;
+  if(document.visibilityState!=='visible'){
+    await new Promise(resolve=>{
+      const ready=()=>{
+        if(document.visibilityState!=='visible')return;
+        document.removeEventListener('visibilitychange',ready);
+        resolve();
+      };
+      document.addEventListener('visibilitychange',ready);ready();
+    });
+  }
+  stats.hidden=false;
+  const cancel=new AbortController(), timer=setTimeout(()=>cancel.abort(),6500);
+  try{
+    const reply=await fetch('https://busuanzi.9420.ltd/api',{
+      method:'POST', credentials:'omit', referrerPolicy:'no-referrer', redirect:'error',
+      headers:{'x-bsz-referer':site+path}, signal:cancel.signal
+    });
+    if(!reply.ok)throw Error('Unavailable');
+    const result=await reply.json(), {page_pv:pv,page_uv:uv}=result.data;
+    const valid=v=>Number.isSafeInteger(v)&&v>=0;
+    if(result.success!==true || !valid(pv) || !valid(uv))throw Error('Invalid counter');
+    document.getElementById('unique').textContent=uv.toLocaleString('en-US');
+    document.getElementById('views').textContent=pv.toLocaleString('en-US');
+  }catch{
+    document.getElementById('countFail').hidden=false;
+  }finally{
+    document.getElementById('countStatus').hidden=true;
+    clearTimeout(timer);
+  }
 })();

@@ -7,7 +7,7 @@
 <meta name="description" content="在这里，慢慢摸一只灰白虎斑猫。揉揉脑袋，挠挠下巴，听听它的呼噜声。">
 <title>大林 · 撸猫模拟器</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2371665f' d='M1 22L3 1l8 6q5-2 10 0l8-6 2 21Q16 38 1 22'/%3E%3Ccircle cx='10' cy='16' r='3' fill='%23c9cf95'/%3E%3Ccircle cx='22' cy='16' r='3' fill='%23c9cf95'/%3E%3Cpath fill='%23f8dac6' d='M13 21h6l-3 3Z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -48,6 +48,17 @@
 <section id="mood" hidden>
  <div id="likes" role="meter" aria-label="亲密度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="hearts"></div><div id="warm"></div></div>
  <span id="reply" aria-live="polite">等你摸摸</span>
+ <button id="playMenu" aria-expanded="false" aria-controls="playChoices">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21 15 9M9 15C4 8 12 3 21 3c0 4-1 6-2 7l-4 .5L18 12c-2 3-6 5-9 3Z"/><path d="m5 5 .4-2M3 4l3 .5M19 18v4m-2-2h4"/></svg>
+  <span data-i="play">逗猫</span>
+  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+ </button>
+ <div id="playChoices" hidden role="group" aria-labelledby="playMenu">
+  <button data-action="tilt"><svg viewBox="0 0 28 28" aria-hidden="true"><g transform="rotate(-20 14 14)"><path d="M5 12V4l6 4h6l6-4v8c5 15-23 15-18 0ZM10 14v1m8-1v1m-5 2h2l-1 1Z"/></g></svg><span data-i="tilt">歪歪头</span></button>
+  <button data-action="greet"><svg viewBox="0 0 28 28" aria-hidden="true"><g transform="translate(2 2)"><use href="#pawIcon" width="23" height="23"/></g><path d="M1 6 4 8m1-6 2 3m17 3 3-2m-6-1 2-3"/></svg><span data-i="greet">打招呼</span></button>
+  <button data-action="nuzzle"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 13V6l5 4h6l5-4v7c4 13-21 13-16 0ZM6 15q1 2 3 0m4 0q1 2 3 0m-6 3h2m8-2 5-1m-5 4 4 2"/><path fill="currentColor" stroke="none" d="M23 10c-9-5-3-11 0-7 3-4 9 2 0 7Z"/></svg><span data-i="nuzzle">蹭蹭脸</span></button>
+  <button data-action="sway"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 17C12 24 17 20 15 14L13 8c-2-7 6-9 8-2 6 19-9 22-18 15a2.3 2.3 0 0 1 2-4ZM13 8l8-2m-6 7 7-2M5 4l4 4m-7 2 6 2"/></svg><span data-i="sway">甩尾巴</span></button>
+ </div>
 </section>
 <div id="msg" role="status"><svg viewBox="0 0 24 24"><use href="#pawIcon"/></svg><span id="loading">大林正走过来…</span></div>
 <div id="hud" hidden>
@@ -78,7 +89,7 @@
    <div><span><svg viewBox="0 0 24 24"><path d="M3 21h18M4 21V10h16v11M4 14q2 3 4 0t4 0q2 3 4 0t4 0M12 10V7M12 6q-3-1 0-5 3 4 0 5Z"/></svg><b data-i="birthday">生日</b></span><strong data-i="birthDate">日期不详</strong></div>
    <div><span><svg viewBox="0 0 24 24"><path d="M2 11 12 3l10 8M5 10v11h14V10M10 21v-7h4v7"/></svg><b data-i="adopt">到家纪念日</b></span><strong data-i="arrival">2018 年 6 月 13 日</strong></div>
   </div>
-  <p data-i="story">没人知道我是哪天出生的，但家里人一直记得我到家的日子。要是找不到我，就看看拖鞋里。我的两只白爪子刚好能塞进一只拖鞋。</p>
+  <p data-i="story">我家有一群来自中亚的小邻居。2018 年 6 月 13 日，就是他们把我送给了现在的家人。我的生日没人说得准，家人却一直记得我们相遇的那一天。找不到我的时候，记得看看拖鞋。我的两只白爪刚好能塞进一只。</p>
   <div class="player">
    <div class="notes">
     <img alt="小喵喵的晚安梦封面" src="cover.jpg" width="104" height="156">
@@ -98,12 +109,19 @@
     <div class="times"><span id="elapsed">0:00</span><span id="duration">3:01</span></div></div>
    </div>
   </div>
+  <section id="visits" hidden>
+    <div class="countRow"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#pawIcon"/></svg>
+    <span data-i="visitors">访客</span><strong id="unique">—</strong><i></i><span data-i="views">浏览次数</span><strong id="views">—</strong></div>
+    <p id="countStatus" data-i="counting">正在读取统计…</p>
+    <p id="countFail" hidden data-i="unavailable">统计暂不可用</p>
+    <small data-i="privacy">不蒜子根据页面地址、IP 和浏览器信息估算访客数。</small>
+  </section>
  </div>
 </dialog>
 <div id="errorNote" role="status" hidden></div>
 <noscript>请启用 JavaScript 后打开撸猫模拟器。</noscript>
-<script src="dalin.js"></script>
+<script src="dalin.js?v=4"></script>
 <script src="purr.js"></script>
-<script src="motion.js"></script>
-<script src="app.js"></script>
+<script src="motion.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body></html>

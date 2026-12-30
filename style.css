@@ -171,3 +171,30 @@ h3{margin:7px 0 12px;font-size:20px}
 }
 @media(max-height:500px) and (min-width:820px){#mood{top:calc(14px + env(safe-area-inset-top,0px));height:30px}}
 @media(prefers-reduced-motion:reduce){#music .on path{animation:none}}
+
+/* Choose a trick without covering Dalin during the action. */
+#mood{z-index:2}
+#playMenu,#playChoices{pointer-events:auto;background:#fffaf0f5;box-shadow:0 6px 21px #99532413,0 1px 3px #8d5c4112;border:1px solid #fffef5}
+#playMenu{height:40px;padding:0 13px;color:#903b27;gap:6px;position:relative;font-size:13px;font-weight:650}
+#playMenu:after{content:"";position:absolute;inset:-4px 0}
+#playMenu[aria-expanded=true]{background:var(--accent);color:var(--cream)}
+#playMenu svg{width:20px;height:20px}
+#playMenu svg:last-child{width:12px;height:12px}
+#playMenu[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+#playChoices{display:flex;position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%);border-radius:24px;padding:6px;width:min(336px,calc(100vw - 20px));gap:2px}
+#playChoices button{flex:1;min-width:0;height:65px;flex-direction:column;padding:0 3px;border-radius:18px;gap:5px;font-size:12px;color:var(--ink)}
+#playChoices svg{width:26px;height:26px;color:var(--accent)}
+@media(hover:hover){#playMenu[aria-expanded=false]:hover{background:#ffead9}}
+@media(max-width:1110px) and (min-height:501px){#mood{top:calc(env(safe-area-inset-top,0px) + clamp(73px,10vh,95px));height:38px}}
+@media(max-width:699px){#mood{height:36px;font-size:12px;gap:10px;top:calc(env(safe-area-inset-top,0px) + 71px)}#playMenu{height:34px;padding:0 10px;gap:4px}#playMenu svg{width:17px}}
+@media(max-width:385px){#likes>div{gap:2px}#likes svg{width:16px}#mood{font-size:11.5px;gap:6px}#playMenu{padding:0 8px}#playMenu svg:last-child{display:none}}
+@media(max-height:650px) and (max-width:1110px){#mood{top:calc(59px + env(safe-area-inset-top,0px))}}
+@media(max-height:500px) and (max-width:940px){#mood{height:30px;top:calc(51px + env(safe-area-inset-top,0px))}#playMenu{height:30px}}
+@media(max-width:1110px) and (min-width:941px) and (max-height:500px){#mood{height:32px;top:calc(12px + env(safe-area-inset-top,0px));gap:6px;font-size:12px}#likes svg{width:15px}#playMenu{height:32px;padding:0 9px}}
+
+#visits{border-top:1px solid #e8d8c6;margin-top:18px;padding-top:16px}
+#visits .countRow{display:flex;align-items:center;font-size:13px;gap:8px;flex-wrap:wrap}
+#visits .countRow svg{width:17px;height:17px;color:var(--accent)}
+#visits .countRow strong{font-variant-numeric:tabular-nums;color:var(--accent)}
+#visits i{height:13px;border-left:1px solid #e0c3b0;margin:0 6px}
+#visits p,#visits small{display:block;font-size:11.5px;line-height:1.55;color:#765c4d;margin:6px 0 0}

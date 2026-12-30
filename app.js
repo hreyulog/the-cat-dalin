@@ -177,7 +177,7 @@ presets={
  home:initial,
  face:{...initial,...opt.angles[0],face:1},
  angle:{...initial,...opt.angles[1],face:1},
- side:{...initial,...opt.angles[2],face:1},
+ side:{...initial,yaw:opt.angles[0].yaw+.91,pitch:.32,face:1},
  back:{...initial,yaw:2.72,pitch:.396,back:1},
  paws:{...initial,yaw:-.232,pitch:.578,paws:1},
  pads:{...initial,yaw:0,pitch:-1.42,pads:1}
@@ -302,10 +302,10 @@ function tick(t){
    if(u===1)tween=null;
    updated=-Infinity;
  }
- const moving=tween||active||t-lastStroke<1580;
+ const moving=tween||active||t-lastStroke<1580||catMotion.playing(t)||t<actionUntil+220;
  if(t>=nextFrame){
     // Avoid queuing animation frames faster than a mobile GPU can draw them.
-    if(fence && gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED && !reduced.matches){
+    if(fence && gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED){
       request();return;
     }
     if(fence)gl.deleteSync(fence);
@@ -320,6 +320,12 @@ function request(){if(!frameId)frameId=requestAnimationFrame(tick)}
 const pts=new Map();
 function changePose(key='home'){
  const d={...presets[key]};
+ if(key==='side'){
+   // Turn through both cheeks and both true profiles with repeated taps.
+   sideIndex=selected==='side'?(sideIndex+1)%4:0;
+   d.yaw=opt.angles[0].yaw+[.91,Math.PI/2,-.91,-Math.PI/2][sideIndex];
+   d.pitch=sideIndex%2?opt.angles[2].pitch:.32;
+ }
  let cycle=2*Math.PI;
  d.yaw+=cycle*Math.round((view.yaw-d.yaw)/cycle);
  selected=key;updated=-Infinity;nextFrame=0;
@@ -412,7 +418,44 @@ function pet(hit,x,y,dist=0){
  lastStroke=t;request()
 }
 let mode='', hasAudio=false;
+let actionUntil=0, sideIndex=0;
+function playControls(){
+ const menu=$('#playMenu'), choices=$('#playChoices');
+ function openMenu(on,focus=false){
+   menu.setAttribute('aria-expanded',String(on));
+   choices.hidden=!on;
+   if(focus)menu.focus({preventScroll:true});
+ }
+ menu.onclick=()=>openMenu(choices.hidden);
+ document.addEventListener('pointerdown',e=>{
+   if(!choices.hidden&&!menu.contains(e.target)&&!choices.contains(e.target))openMenu(false);
+ },true);
+ document.addEventListener('focusin',e=>{
+   if(!choices.hidden&&!menu.contains(e.target)&&!choices.contains(e.target))openMenu(false);
+ });
+ document.addEventListener('keydown',e=>{
+   if(e.key==='Escape'&&!choices.hidden){
+     e.stopImmediatePropagation();e.preventDefault();openMenu(false,true)
+   }
+ },true);
+ for(const btn of choices.querySelectorAll('button')){
+   btn.onclick=()=>{
+     openMenu(false,true);
+     const action=btn.dataset.action;
+     if(action==='sway' && selected!=='paws')changePose('paws');
+     else if(action==='greet' || !['face','side','home'].includes(selected) || view.zoom>1.45)changePose('home');
+     const now=performance.now();
+     actionUntil=now+catMotion.perform(action);
+     clearTimeout(lineTimer);
+     Dalin.react(action);
+     lineTimer=setTimeout(()=>Dalin.rest(affection),actionUntil-now+180);
+     lastStroke=now;nextFrame=0;request();
+   }
+ }
+}
+
 function setup(){
+ playControls();
  $('#audio').disabled=false;
  $('#audio').onclick=()=>{
    try{window.purr.enable(!hasAudio);hasAudio=!hasAudio}
@@ -481,7 +524,7 @@ async function resource(name,file){
 }
 async function start(){
  if(!gl)throw Error('WebGL 2');
- const [raw,bundle]=await Promise.all([resource('cat','cat.glb'),resource('studio','studio.bin')]);
+ const [raw,bundle]=await Promise.all([resource('cat','cat.glb?v=4'),resource('studio','studio.bin?v=4')]);
  const n=new DataView(bundle.buffer).getUint32(0,true);
  opt=JSON.parse(new TextDecoder().decode(bundle.subarray(4,n+4)));
  const cut=n+4+opt.shadowSize*opt.shadowSize;
