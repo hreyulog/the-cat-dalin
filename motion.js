@@ -79,6 +79,11 @@ void deform(inout vec3 pos,inout vec3 normIn) {
           q.z-=blink*(.092+.604*blink*blink);
         } else {
           float hh=h/(uCatEyes.w+(h>0. ? .05 : -.05));
+          // Match the sculpt's shorter tear-duct side as the lids close.
+          float l=clamp(xx,-1.,1.);
+          float arch=1.+.17*l*l+.53*pow(max(-l,0.),4.)+.24*pow(max(l,0.),6.);
+          float height=h>0. ? .858+.085*l : .758-.026*l;
+          if(uCatEyes.z>1.10)hh=h*sqrt(arch)/height;
           float r=length(vec2(xx,hh));
           float pad=(1.-smoothstep(1.12,1.82,r))*smoothstep(10.2,11.25,q.z);
           float seam=-.126*max(0.,1.-xx*xx);
@@ -140,7 +145,7 @@ void deform(inout vec3 pos,inout vec3 normIn) {
   }
   const media=window.matchMedia('(prefers-reduced-motion: reduce)');
   let parts=[], old=false, rest, start=-1, prev=-1, version=0;
-  let turn=rot(0,0,0), lift=[0,0,0], breath=[0,0], flick=[0,0], tail=[0,0,0], eyes=[0,.18,1.12,.74];
+  let turn=rot(0,0,0), lift=[0,0,0], breath=[0,0], flick=[0,0], tail=[0,0,0], eyes=[0,.125,1.125,.808];
   let gesture=[0,0,0];
   const durations={tilt:2520,greet:2250,nuzzle:2570,sway:2440};
   let action='', since=-1e9, hand=1, nextIdle=0, idleChoice=0;
@@ -294,7 +299,7 @@ void deform(inout vec3 pos,inout vec3 normIn) {
     };
     const close=max(blink(t+2.35,5.84,.126,.055,.22),blink(t+4,15.1,.22,.11,.44))*idle;
     const petted=clamp((1.29*(head+cheek+chin)+.58*ear+.91*body+.68*back+.35*paw+.16*tailPet)*(.978+.061*sin(t*3.88)));
-    eyes=[max(close,petted,shut),old ? .096 : .18,old ? 1.056 : 1.125,old ? .85 : .812];
+    eyes=[max(close,petted,shut),old ? .096 : .125,old ? 1.056 : 1.125,old ? .85 : .808];
     const twitch=blink(t+2.3,8.1,.084,.013,.142)-.24*blink(t+2.11,8.1,.092,.01,.139);
     const twitchR=blink(t+4.1,10.43,.107,.041,.19);
     const relaxed=.073*head+.041*cheek+.039*back;

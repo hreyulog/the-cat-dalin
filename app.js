@@ -172,10 +172,10 @@ const clamp=(x,l,h)=>Math.max(l,Math.min(x,h)),mix=(a,b,t)=>a+(b-a)*t;
 let selected='home',frameId=0,tween=null;
 function setScene(){
  H=opt.height;
- initial={yaw:.198,pitch:.107,zoom:1,face:0,back:0,paws:0,pads:0,dx:0,dy:0};
+ initial={yaw:.237,pitch:.184,zoom:1,face:0,back:0,paws:0,pads:0,dx:0,dy:0};
 presets={
  home:initial,
- face:{...initial,...opt.angles[0],face:1},
+ face:{...initial,...opt.angles[0],pitch:opt.angles[0].pitch+.082,face:1},
  angle:{...initial,...opt.angles[1],face:1},
  side:{...initial,yaw:opt.angles[0].yaw+.91,pitch:.32,face:1},
  back:{...initial,yaw:2.72,pitch:.396,back:1},
@@ -524,7 +524,7 @@ async function resource(name,file){
 }
 async function start(){
  if(!gl)throw Error('WebGL 2');
- const [raw,bundle]=await Promise.all([resource('cat','cat.glb?v=4'),resource('studio','studio.bin?v=4')]);
+ const [raw,bundle]=await Promise.all([resource('cat','cat.glb?v=5'),resource('studio','studio.bin?v=5')]);
  const n=new DataView(bundle.buffer).getUint32(0,true);
  opt=JSON.parse(new TextDecoder().decode(bundle.subarray(4,n+4)));
  const cut=n+4+opt.shadowSize*opt.shadowSize;
