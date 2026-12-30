@@ -524,7 +524,7 @@ async function resource(name,file){
 }
 async function start(){
  if(!gl)throw Error('WebGL 2');
- const [raw,bundle]=await Promise.all([resource('cat','cat.glb?v=5'),resource('studio','studio.bin?v=5')]);
+ const [raw,bundle]=await Promise.all([resource('cat','cat.glb?v=6'),resource('studio','studio.bin?v=6')]);
  const n=new DataView(bundle.buffer).getUint32(0,true);
  opt=JSON.parse(new TextDecoder().decode(bundle.subarray(4,n+4)));
  const cut=n+4+opt.shadowSize*opt.shadowSize;
