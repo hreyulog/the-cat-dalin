@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fcf1dc">
+<meta name="description" content="在这里，慢慢摸一只灰白虎斑猫。揉揉脑袋，挠挠下巴，听听它的呼噜声。">
+<title>大林 · 撸猫模拟器</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2371665f' d='M1 22L3 1l8 6q5-2 10 0l8-6 2 21Q16 38 1 22'/%3E%3Ccircle cx='10' cy='16' r='3' fill='%23c9cf95'/%3E%3Ccircle cx='22' cy='16' r='3' fill='%23c9cf95'/%3E%3Cpath fill='%23f8dac6' d='M13 21h6l-3 3Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+<defs>
+<symbol id="portrait" viewBox="0 0 64 58">
+ <g stroke="#49382e" stroke-linecap="round" stroke-linejoin="round">
+ <path stroke-width="2.7" fill="#928982" d="M7.4 24C5 17 4 5 7 3q2.7-2 16 9 10-2.8 19 .1Q54 1 57 3.2c2.4 2.4 1.1 14.6-1.6 21Q68 52 32 55 0 54 6 28Z"/>
+ <path stroke="none" fill="#f3b39c" d="M10 19 9 8q5 3 9 8ZM46 16q5-5 9-7l-2 11Z"/>
+ <path fill="#625954" stroke="none" d="M18 14l7 7-1-9-5 1ZM46 14l-7 7 1-9ZM27 12l1 7 4-6 4 6 1-7Z"/>
+ <path fill="#fff9ed" stroke="none" d="M9 42q6 2 13-4 4-3 6-3l4-17 4 17q4 1 7 4 6 5 12 3.5Q50 53 32 53T9 42Z"/>
+ <ellipse cx="20" cy="28.4" rx="5.6" ry="6.3" stroke-width="2" fill="#c6d28f"/>
+ <ellipse cx="44" cy="28.4" rx="5.6" ry="6.3" stroke-width="2" fill="#c6d28f"/>
+ <path stroke-width="4.3" d="M20 26v4m24-4v4"/><path stroke-width="2.1" stroke="#fff" d="M18 26h.2M42 26h.2"/>
+ <path stroke-width="1.7" fill="#db8e78" d="M28.5 36q3.5-.8 7 0L32 39.5Z"/>
+ <path stroke-width="1.9" fill="none" d="M26.5 41q3 3.5 5.5-1.5 2.5 5 5.5 1.5M14 37 2 35m12 6L3 43m47-6 12-2m-12 6 11 2"/>
+ </g>
+</symbol>
+<symbol id="heart" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 21.3C9.7 19.8 1.5 14.1 1.5 7.9 1.5 1.8 8-.4 12 5.4 16-.4 22.5 1.8 22.5 7.9c0 6.2-8.2 11.9-10.5 13.4Z"/></symbol>
+<symbol id="pawIcon" viewBox="0 0 24 24">
+<ellipse transform="rotate(-20 4 10)" cx="4" cy="10" rx="1.9" ry="2.8"/><ellipse cx="9.3" cy="5.8" rx="1.9" ry="2.9"/><ellipse cx="15.3" cy="5.8" rx="1.9" ry="2.9"/><ellipse transform="rotate(20 20.3 10)" cx="20.3" cy="10" rx="1.9" ry="2.8"/><path d="M5.3 17.5c2-3 4.1-6.1 7-6.1 2.6 0 5 3.6 6.7 6.2q1 5.3-4.1 3.7a9 9 0 0 0-5.3 0q-5.5 1.6-4.3-3.8Z"/></symbol>
+</defs>
+</svg>
+<div id="paper" aria-hidden="true"></div>
+<canvas aria-label="坐着的灰白虎斑猫。拖动猫咪来抚摸，拖动空白处转动视角，双指或滚轮缩放。方向键旋转，空格抚摸，Esc 复位。"></canvas>
+<header>
+<h1><button id="about" aria-haspopup="dialog" aria-controls="story"><svg aria-hidden="true" viewBox="0 0 64 58"><use href="#portrait"/></svg><span data-i="meet">关于大林</span><svg class="info" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg></button></h1>
+<div class="tools">
+<button id="music" aria-label="播放背景音乐" aria-pressed="false" title="播放背景音乐">
+<svg class="off" viewBox="0 0 24 24"><path d="M9 17V5l12-2v12M9 9l12-2"/><ellipse cx="6" cy="17.5" rx="3" ry="2.5"/><ellipse cx="18" cy="15.5" rx="3" ry="2.5"/></svg>
+<svg class="on" viewBox="0 0 24 24"><path d="M4 10v4"/><path d="M9 5v14"/><path d="M14 8v8"/><path d="M19 3v18"/></svg>
+<span data-i="music">音乐</span></button>
+<button id="audio" aria-label="开启呼噜声" title="开启呼噜声" aria-pressed="false" disabled>
+<svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="off" d="m16 10 5 5m0-5-5 5"/><path class="on" d="M16 8.6q3 3.4 0 6.8M19 5.6q5 6.4 0 12.8"/></svg>
+<span data-i="purr">呼噜</span></button>
+<button id="lang" lang="en" aria-label="Switch to English" title="Switch to English">EN</button>
+</div>
+</header>
+<section id="mood" hidden>
+ <div id="likes" role="meter" aria-label="亲密度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="hearts"></div><div id="warm"></div></div>
+ <span id="reply" aria-live="polite">等你摸摸</span>
+</section>
+<div id="msg" role="status"><svg viewBox="0 0 24 24"><use href="#pawIcon"/></svg><span id="loading">大林正走过来…</span></div>
+<div id="hud" hidden>
+<div id="tip"><span><svg viewBox="0 0 24 24"><path d="M8 13V5a1.7 1.7 0 0 1 3.4 0v5-2a1.5 1.5 0 0 1 3 0v2-1a1.5 1.5 0 0 1 3 0v2a1.5 1.5 0 0 1 3 0v3q0 7.5-6.8 7.5c-3.4 0-4.8-.9-7.5-4.3L3 13q.9-2.5 3.2-1Z"/></svg><b data-i="stroke">滑动摸猫</b></span>
+<span><svg viewBox="0 0 24 24"><path d="M12 17C-1 17-2 7 12 7c12 0 13 8 4 9.5M9 14l3 3-3 3"/></svg><b data-i="spin">拖动空白处旋转</b></span>
+<span><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5M8 10.5h5m-2.5-2.5v5"/></svg><b class="touch"><b data-i="touch">双指缩放</b></b><b class="mouse"><b data-i="wheel">滚轮缩放</b></b></span></div>
+<nav aria-label="选择视角">
+<button id="home" aria-pressed="true" title="全身"><svg viewBox="0 0 24 24"><path d="M5 6 4 2l4 2h3l4-2-1 4c2 5-2 5.5-5 5.5S3 10 5 6ZM6 11q-5 10 1.2 10h7.6Q19 21 13 11M8 17v4m3-4v4m4 0q6 0 6-5t-2-4"/></svg><span data-i="home">全身</span></button>
+<button id="face" aria-pressed="false" title="摸摸头"><svg viewBox="0 0 24 24"><path d="M3 10 3 3l5.5 3Q12 5 16 6l5-3v7q5 11-9 11T3 10ZM8 12.5v1m8-1v1m-5.2 2h2.4L12 17Z"/></svg><span data-i="face">正脸</span></button>
+<button id="side" aria-pressed="false" title="挠挠脸颊"><svg viewBox="0 0 24 24"><path d="M3 14.5Q6 13 7 9q1-2 5-3l5-4v7q5 3 4 10l-7 2-4-1.8Q5 20 3 14.5ZM10 12v1m1.5 3.5 4-1.8m-4 3.5 4-.5"/></svg><span data-i="side">侧脸</span></button>
+<button id="back" aria-pressed="false" title="顺顺背毛"><svg viewBox="0 0 24 24"><path d="M6 9 5 3l4 2h6l4-2-1 6c5 7 4 12-3 12H9C2 21 1 16 6 9ZM9 10l3 1 3-1M8 14l4 1 4-1M12 21q7-4 10-1"/></svg><span data-i="back">后背</span></button>
+<button id="paws" aria-pressed="false" title="白爪和尾巴"><svg viewBox="0 0 24 24"><path d="M6 3v7C0 16 3 21 9 21h6c6 0 9-5 3-11V3M9 21v-4m6 4v-4M6 9q6 2 12 0"/></svg><span data-i="paws">白爪</span></button>
+<button id="pads" aria-pressed="false" title="看看肉垫"><svg viewBox="0 0 24 24"><use href="#pawIcon"/></svg><span data-i="pads">肉垫</span></button>
+<i aria-hidden="true"></i>
+<button id="reset" title="恢复初始视角"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3.3 10a9 9 0 1 1 2.2 8"/></svg><span data-i="reset">复位</span></button>
+</nav>
+</div>
+<div id="particles" aria-hidden="true"></div>
+<audio id="track" loop preload="none" playsinline src="dalin.m4a"></audio>
+<dialog id="story" aria-labelledby="storyTitle">
+ <div class="page">
+  <div class="titleRow">
+   <svg class="headIcon" viewBox="0 0 64 58" aria-hidden="true"><use href="#portrait"/></svg>
+   <h2 id="storyTitle" data-i="bioTitle">你好，我是大林</h2>
+   <button id="closeStory" aria-label="关闭" autofocus><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+  </div>
+  <div class="moments">
+   <div><span><svg viewBox="0 0 24 24"><path d="M3 21h18M4 21V10h16v11M4 14q2 3 4 0t4 0q2 3 4 0t4 0M12 10V7M12 6q-3-1 0-5 3 4 0 5Z"/></svg><b data-i="birthday">生日</b></span><strong data-i="birthDate">日期不详</strong></div>
+   <div><span><svg viewBox="0 0 24 24"><path d="M2 11 12 3l10 8M5 10v11h14V10M10 21v-7h4v7"/></svg><b data-i="adopt">到家纪念日</b></span><strong data-i="arrival">2018 年 6 月 13 日</strong></div>
+  </div>
+  <p data-i="story">没人知道我是哪天出生的，但家里人一直记得我到家的日子。要是找不到我，就看看拖鞋里。我的两只白爪子刚好能塞进一只拖鞋。</p>
+  <div class="player">
+   <div class="notes">
+    <img alt="小喵喵的晚安梦封面" src="cover.jpg" width="104" height="156">
+    <div><div class="eyebrow"><svg viewBox="0 0 24 24"><path d="M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z"/><path d="M18 3v5m-2.5-2.5h5"/></svg><span data-i="lullaby">大林的晚安曲</span></div>
+     <h3 data-i="name">小喵喵的晚安梦</h3>
+     <div id="origName" hidden lang="zh-CN">小喵喵的晚安梦</div>
+     <div class="credits"><span data-i="words">作词、作曲</span><b>hreyulog</b><span data-i="arrange">编曲</span><b>Suno</b></div>
+    </div>
+   </div>
+   <p data-i="songStory">小猫睡着了，在梦里和鱼儿游过海底，又跟着小鸟飞上云端。等到远处的小屋亮起灯，它也该回家了。</p>
+   <div class="controls">
+    <button id="songToggle" aria-label="播放背景音乐" aria-pressed="false">
+     <svg class="off" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4v16l13-8Z"/></svg>
+     <svg class="on" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></svg>
+    </button>
+    <div><input id="seek" type="range" min="0" max="180.88" step=".1" value="0" aria-label="歌曲进度" disabled>
+    <div class="times"><span id="elapsed">0:00</span><span id="duration">3:01</span></div></div>
+   </div>
+  </div>
+ </div>
+</dialog>
+<div id="errorNote" role="status" hidden></div>
+<noscript>请启用 JavaScript 后打开撸猫模拟器。</noscript>
+<script src="dalin.js"></script>
+<script src="purr.js"></script>
+<script src="motion.js"></script>
+<script src="app.js"></script>
+</body></html>
