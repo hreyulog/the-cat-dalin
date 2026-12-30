@@ -144,21 +144,28 @@ void deform(inout vec3 pos,inout vec3 normIn) {
   let gesture=[0,0,0];
   const durations={tilt:2520,greet:2250,nuzzle:2570,sway:2440};
   let action='', since=-1e9, hand=1, nextIdle=0, idleChoice=0;
-  let touchBegan=-1e9;
+  let touchBegan=-1e9, peakPending=false;
   const idleNames=['listen','sniff','watch','doze','swish'];
   const pose=Array(10).fill(0);
   // One short action at a time. A new gesture takes over smoothly, and
   // touching the cat always gets priority over the next idle behaviour.
   function perform(name){
     if(!Object.hasOwn(durations,name))return 0;
-    action=name; since=performance.now(); hand=-hand;
+    action=name; since=performance.now(); hand=-hand; peakPending=true;
     nextIdle=since+durations[name]+3800;
     return durations[name];
   }
   function playing(now=performance.now()){
-    return !!durations[action] && now-since<durations[action];
+    return !!durations[action] && (peakPending || now-since<durations[action]);
   }
   function act(now,dt,reduced,total){
+    // A long wait for the GPU (or a background tab) must not consume
+    // the whole gesture. Preserve its most expressive pose for one draw.
+    if(peakPending && durations[action] && now-since>=710){
+      since=Math.max(since,now-910);
+      nextIdle=since+durations[action]+3800;
+      peakPending=false;
+    }
     if(!nextIdle)nextIdle=now+2450;
     if(!reduced && now>nextIdle && !playing(now)){
       action=idleNames[idleChoice++%idleNames.length]; since=now;
@@ -168,6 +175,7 @@ void deform(inout vec3 pos,inout vec3 normIn) {
     const cue=(in0,in1,out0,out1)=>smooth(a,in0,in1)*(1-smooth(a,out0,out1));
     let pitch=0,yaw=0,roll=0,reach=0,advance=0,blink=0,swish=0,look=0,sway=0,rise=0;
     const planned=Object.hasOwn(durations,action);
+    if(planned && now-since>=durations[action])pose.fill(0);
     const w=planned?(reduced?.37:1):(reduced?0:1);
     const h=hand;
     if(action==='tilt'||action==='listen'){
@@ -240,7 +248,7 @@ void deform(inout vec3 pos,inout vec3 normIn) {
   function stroke(zone,intensity=1,point){
     const now=performance.now();
     if(zone!==kind || now-last>460)touchBegan=now;
-    action='';nextIdle=now+4400;
+    action='';peakPending=false;nextIdle=now+4400;
     kind=Object.hasOwn(vectors,zone)?zone:'body';
     target=point && point.length>=3 ? [point[0]*100,point[1]*100,point[2]*100] : vectors[kind];
     if(now-last>440)hit=target.concat(0);
