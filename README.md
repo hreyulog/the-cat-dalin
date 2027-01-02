@@ -31,7 +31,7 @@ Dalin is a gray and white tabby with four white socks. Tap **Play** to try four 
 
 ## 运行 · Run
 
-用支持 WebGL 2 的浏览器访问。模型、字体和音乐均在本地加载。亲密度只保留在当前页面，语言偏好保存在浏览器本地。支持分段请求的服务器按需加载音乐，其他服务器会提前缓存音轨以支持拖动进度。
+用支持 WebGL 2 的浏览器访问。模型、字体和音乐均在本地加载。亲密度只保留在当前页面，语言偏好保存在浏览器本地。仅在主动播放音乐后下载音轨，优先加载 3D 模型。
 
 在项目根目录执行以下命令，打开 [本地页面](http://127.0.0.1:8000/)。
 
@@ -63,3 +63,7 @@ Only this GitHub Pages project counts visitors and page views. The external coun
 The code and 3D model use [MITNC-1.0](LICENSE), which excludes Anthropic, PBC and the parties specified therein. The song and cover are excluded from that grant. See [media credits and rights](MEDIA.md).
 
 [许可模板来源 · License template](https://github.com/the-shop/mitnc/blob/main/versions/MITNC-1.0/LICENSE)
+
+## V6.1 兼容性更新
+
+保留 V6 的原始 cat.glb、studio.bin、motion.js 与音乐。初次加载使用 gzip 无损分段资源（解压后与原版 GLB 完全一致），浏览器不支持 gzip 解压时直接使用原文件。每段有长度检查、下载停滞超时和最多两次重试。兼容模式仅降低渲染像素、抗锯齿和高分辨率贴图的 GPU 占用，不改变几何和动画。访客统计仍只在 GitHub 正式网址启用。

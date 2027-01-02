@@ -192,6 +192,22 @@ h3{margin:7px 0 12px;font-size:20px}
 @media(max-height:500px) and (max-width:940px){#mood{height:30px;top:calc(51px + env(safe-area-inset-top,0px))}#playMenu{height:30px}}
 @media(max-width:1110px) and (min-width:941px) and (max-height:500px){#mood{height:32px;top:calc(12px + env(safe-area-inset-top,0px));gap:6px;font-size:12px}#likes svg{width:15px}#playMenu{height:32px;padding:0 9px}}
 
+
+/* V6.1 startup diagnostics only; the original pet interface is unchanged. */
+#msg{z-index:3;gap:12px;padding:24px;pointer-events:none}
+#msg #loading{font-size:clamp(17px,3vw,20px);font-weight:650;letter-spacing:0}
+#loadProgress{width:min(270px,75vw);height:8px;accent-color:#a04630;appearance:none;border:0;border-radius:20px;overflow:hidden;background:#e8cdb5}
+#loadProgress::-webkit-progress-bar{background:#e8cdb5;border-radius:20px}
+#loadProgress::-webkit-progress-value{background:#a04630;border-radius:20px;transition:width .2s}
+#loadProgress::-moz-progress-bar{background:#a04630;border-radius:20px}
+#loadDetail{font-size:14px;letter-spacing:0;max-width:min(360px,90vw);overflow-wrap:anywhere;line-height:1.55}
+#loadActions{pointer-events:auto;display:flex;justify-content:center;flex-wrap:wrap;gap:8px;max-width:95vw}
+#loadActions button{height:40px;padding:0 15px;border:1px solid #dcbba3;background:#fff9ed;font-size:14px}
+#loadActions #retryLoad{background:#a04630;color:white;border-color:#a04630}
+#previewVersion{font-size:12px;color:#946e57;letter-spacing:.025em}
+#msg.failed svg{animation:none}
+#msg.failed #loadProgress{display:none}
+
 #visits{border-top:1px solid #e8d8c6;margin-top:18px;padding-top:16px}
 #visits .countRow{display:flex;align-items:center;font-size:13px;gap:8px;flex-wrap:wrap}
 #visits .countRow svg{width:17px;height:17px;color:var(--accent)}

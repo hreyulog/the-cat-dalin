@@ -49,22 +49,7 @@ window.Dalin = (() => {
   let en = false, response = labels.wait, loadingKey = 'loading', purrOn = false;
   try { en = localStorage.getItem('dalin.lang') === 'en'; } catch {}
   const track = by('track'), seek = by('seek'), story = by('story');
-  // Simple development servers often serve the song without byte ranges.
-  // For those, use a seekable local blob. Keep normal streaming on Pages.
-  async function prepareTrack(){
-    if(!/^https?:/.test(track.src))return;
-    try {
-      const url = track.src;
-      const info = await fetch(url,{method:'HEAD'});
-      if(!info.ok || info.headers.get('Accept-Ranges')?.includes('bytes'))return;
-      const response = await fetch(url);
-      if(!response.ok)return;
-      const recording = await response.blob();
-      if(!track.paused || track.currentTime > 0) return;
-      track.src = URL.createObjectURL(recording);
-    } catch { /* Leave the native audio source available for playback. */ }
-  }
-  prepareTrack();
+  // Let the browser request audio only after an explicit play action.
   const label = key => labels[key][+en];
   function button(id,text,pressed) {
     const n=by(id);
@@ -95,6 +80,7 @@ window.Dalin = (() => {
     by('likes').setAttribute('aria-label',label('likes'));
     seek.setAttribute('aria-label',label('seek'));
     by('loading').textContent=label(loadingKey);
+    window.dalinLoader?.render();
     by('reply').textContent=response[+en];
     if(!by('errorNote').hidden)by('errorNote').textContent=label(by('errorNote').dataset.code);
     showAudio();
@@ -146,6 +132,7 @@ window.Dalin = (() => {
     rest(score){response=labels[score>=99?'love':score>=76?'stay':score>=51?'relax':score>=32?'fond':'more'];by('reply').textContent=response[+en];}
   };
 })();
+
 
 /* Only the canonical project page counts visits. All other builds stay local. */
 (async function countPage(){

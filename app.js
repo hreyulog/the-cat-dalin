@@ -5,7 +5,15 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let pick, pickFB, pickTex, pickDepth, pickMap, pickW, pickH, updated=-Infinity;
 let shadows, occData, active=0, lastStroke=-1e9;
 const partCodes=[];
-const gl=canvas.getContext('webgl2',{powerPreference:'high-performance',alpha:true,premultipliedAlpha:true,antialias:true,preserveDrawingBuffer:false});
+const startup=window.dalinLoader;
+const lowLoad=startup.lite;
+const mobile=matchMedia('(pointer:coarse)').matches;
+function createContext(){
+ const attrs={powerPreference:lowLoad?'low-power':'default',alpha:true,premultipliedAlpha:true,antialias:!lowLoad,preserveDrawingBuffer:false};
+ try{return canvas.getContext('webgl2',attrs)||canvas.getContext('webgl2');}
+ catch(e){try{return canvas.getContext('webgl2')}catch{return null}}
+}
+const gl=createContext();
 const aniso=gl?.getExtension('EXT_texture_filter_anisotropic');
 function un64(str){
  if(Uint8Array.fromBase64)return Uint8Array.fromBase64(str);
@@ -132,10 +140,26 @@ async function load(data){
  catMotion.setup(doc);
  const sections=doc.bufferViews.map(b=>data.subarray(start+(b.byteOffset||0),start+(b.byteOffset||0)+b.byteLength));
  gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
- const images=await Promise.all((doc.images||[]).map(async im=>{
-   let img=new Image(),src=URL.createObjectURL(new Blob([sections[im.bufferView]],{type:im.mimeType}));
-   img.src=src;try{await img.decode();return texture(img,0)}finally{URL.revokeObjectURL(src)}
- }));
+ // Decode one texture at a time, keeping peak decoded image memory low.
+ const images=[], sourceImages=doc.images||[];
+ for(let i=0;i<sourceImages.length;i++){
+   const im=sourceImages[i];
+   startup.stage('texture',84+10*i/Math.max(1,sourceImages.length),'', (i+1)+' / '+sourceImages.length);
+   await paintBreak();
+   const img=new Image(),src=URL.createObjectURL(new Blob([sections[im.bufferView]],{type:im.mimeType}));
+   try{
+     await decodeImage(img,src);
+     const limit=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),lowLoad?1536:Infinity);
+     if(Math.max(img.width,img.height)>limit){
+       const scaled=document.createElement('canvas'),k=limit/Math.max(img.width,img.height);
+       scaled.width=Math.max(1,Math.floor(img.width*k));scaled.height=Math.max(1,Math.floor(img.height*k));
+       const ctx=scaled.getContext('2d');if(!ctx)throw Error('texture conversion');
+       ctx.drawImage(img,0,0,scaled.width,scaled.height);images.push(texture(scaled,0));
+       scaled.width=scaled.height=1;
+     }else images.push(texture(img,0));
+     ensureGraphics();
+   }finally{URL.revokeObjectURL(src)}
+ }
  const white=texture(new Uint8Array([255,255,255,255]));
  const buffers=new Map();
  function bind(idx,target){
@@ -195,7 +219,8 @@ view={...initial};
 let stage,main,shade,focal,shift,freeW,freeH;
 function resize(){
  const device=devicePixelRatio||1;
- let dpr=Math.min(Math.max(1.15,device),2.26,Math.sqrt(2.15e6/(innerWidth*innerHeight)),gl.getParameter(gl.MAX_RENDERBUFFER_SIZE)/Math.max(innerWidth,innerHeight));
+ const pixelBudget=lowLoad?7e5:mobile?1.4e6:2.15e6;
+ let dpr=Math.min(Math.max(1,device),lowLoad?1.45:2.26,Math.sqrt(pixelBudget/(innerWidth*innerHeight)),gl.getParameter(gl.MAX_RENDERBUFFER_SIZE)/Math.max(innerWidth,innerHeight));
  canvas.width=Math.round(innerWidth*dpr);canvas.height=Math.round(innerHeight*dpr);
  let w=canvas.width,h=canvas.height;
  let scale=Math.min(1,418/Math.max(w,h));
@@ -295,7 +320,7 @@ function render(hitPass=false){
 let nextFrame=0, fence=null;
 function tick(t){
  frameId=0;
- if(document.hidden)return;
+ if(document.hidden||gl.isContextLost()||startup.failed)return;
  if(tween){
    let u=clamp((t-tween.t)/tween.duration,0,1);u=u*u*(3-2*u);
    for(let k in initial)view[k]=mix(tween.v[k],tween.d[k],u);
@@ -312,7 +337,7 @@ function tick(t){
     catMotion.frame(t,reduced.matches);
     render();
     fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
-    nextFrame=t+(reduced.matches?86:moving?21:43);
+    nextFrame=t+(reduced.matches?86:lowLoad?(moving?40:65):moving?21:43);
  }
  if(moving||!reduced.matches)request()
 }
@@ -512,19 +537,104 @@ function setup(){
  addEventListener('resize',resize);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)request()});
  reduced.addEventListener?.('change',request);
- canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();Dalin.loading('restore');msg.hidden=false});
- canvas.addEventListener('webglcontextrestored',()=>location.reload());
+
 }
-async function resource(name,file){
+function paintBreak(){return new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)))}
+function decodeImage(img,src){
+ return new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>finish(new Error('texture decode timeout')),25000);
+   let done=false;
+   const finish=err=>{if(done)return;done=true;clearTimeout(timer);img.onload=img.onerror=null;err?reject(err):resolve()};
+   img.onload=()=>finish();img.onerror=()=>finish(new Error('texture decode failed'));img.src=src;
+   if(img.decode)img.decode().then(()=>finish()).catch(()=>{/* onload remains a fallback */});
+ });
+}
+function ensureGraphics(){
+ if(startup.failed)throw Error('startup cancelled');
+ if(gl.isContextLost())throw Error('WebGL context lost');
+ // Don't clear a long list of errors; explicitly detect graphics memory exhaustion.
+ for(let i=0;i<8;i++){
+   const e=gl.getError();if(e===gl.NO_ERROR)break;
+   if(e===gl.OUT_OF_MEMORY||e===gl.CONTEXT_LOST_WEBGL)throw Error('WebGL memory/context');
+ }
+}
+class DownloadError extends Error{}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function fetchBytes(url,expected,report=()=>{}){
+ let error;
+ for(let attempt=0;attempt<3;attempt++){
+   if(startup.failed)throw new DownloadError('startup cancelled');
+   const ctrl=new AbortController();
+   let idle,hard;const pulse=()=>{clearTimeout(idle);idle=setTimeout(()=>ctrl.abort(),22000)};
+   if(attempt)startup.retry(true);
+   try{
+     pulse();hard=setTimeout(()=>ctrl.abort(),150000);
+     report(0);
+     const response=await fetch(url,{signal:ctrl.signal,cache:attempt?'reload':'default',credentials:'same-origin'});
+     if(!response.ok)throw Error('HTTP '+response.status);
+     if(response.body?.getReader){
+       const output=new Uint8Array(expected);let pos=0;
+       const reader=response.body.getReader();
+       while(true){
+         const {done,value}=await reader.read();if(done)break;
+         pulse();if(pos+value.byteLength>expected)throw Error('response length');
+         output.set(value,pos);pos+=value.byteLength;report(pos);
+       }
+       if(pos!==expected)throw Error('incomplete response '+pos+'/'+expected);
+       return output;
+     }
+     const bytes=new Uint8Array(await response.arrayBuffer());
+     if(bytes.byteLength!==expected)throw Error('response length');
+     report(bytes.byteLength);return bytes;
+   }catch(e){error=e;ctrl.abort();report(0);}
+   finally{clearTimeout(idle);clearTimeout(hard);if(attempt)startup.retry(false)}
+   if(attempt<2)await wait(450*(attempt+1));
+ }
+ throw new DownloadError(url.split('/').pop()+': '+(error?.name==='AbortError'?'connection timeout':error?.message||'failed'));
+}
+async function resource(name,file,expected,report){
  const node=$('#'+name);
- if(node){const data=un64(node.textContent.trim());node.remove();return data}
- const r=await fetch(file);
- if(!r.ok)throw Error('HTTP '+r.status+' '+file);
- return new Uint8Array(await r.arrayBuffer())
+ if(node){const data=un64(node.textContent.trim());node.remove();report?.(data.byteLength);return data}
+ return fetchBytes(file,expected,report);
+}
+async function assets(){
+ const m=window.dalinModelManifest;
+ if(!m)throw Error('model manifest unavailable');
+ const packed=!startup.direct && typeof DecompressionStream==='function' && !$('#cat');
+ const parts=packed?m.parts:[{url:'cat.glb?v=6.1',bytes:m.rawBytes}];
+ const sizes=Array(parts.length+1).fill(0);
+ const total=(packed?m.packedBytes:m.rawBytes)+m.studioBytes;
+ const report=(i,n)=>{sizes[i]=n;startup.download(sizes.reduce((a,b)=>a+b,0),total,packed)};
+ startup.download(0,total,packed);
+ let index=0,all=[];
+ const worker=async()=>{
+   while(index<parts.length){
+     const i=index++;const part=parts[i];
+     all[i]=await resource('cat',part.url,part.bytes,n=>report(i,n));
+   }
+ };
+ const [bundle]=await Promise.all([
+   resource('studio','studio.bin?v=6.1',m.studioBytes,n=>report(parts.length,n)),
+   ...Array.from({length:Math.min(3,parts.length)},worker)
+ ]);
+ let raw=all[0];
+ if(packed){
+   startup.stage('unpack',79,'decompression');
+   await paintBreak();
+   const stream=new Blob(all,{type:'application/octet-stream'}).stream().pipeThrough(new DecompressionStream('gzip'));
+   raw=new Uint8Array(await new Response(stream).arrayBuffer());
+   all=[];
+ }
+ if(raw.length!==m.rawBytes||new DataView(raw.buffer).getUint32(0,true)!==0x46546c67)throw new DownloadError('GLB integrity');
+ if(bundle.length!==m.studioBytes)throw new DownloadError('studio integrity');
+ return [raw,bundle];
 }
 async function start(){
- if(!gl)throw Error('WebGL 2');
- const [raw,bundle]=await Promise.all([resource('cat','cat.glb?v=6'),resource('studio','studio.bin?v=6')]);
+ if(startup.failed)return;
+ if(!gl){startup.fail('webgl');return}
+ let [raw,bundle]=await assets();
+ if(startup.failed)return;
+ startup.stage('shader',81,'rendering');await paintBreak();
  const n=new DataView(bundle.buffer).getUint32(0,true);
  opt=JSON.parse(new TextDecoder().decode(bundle.subarray(4,n+4)));
  const cut=n+4+opt.shadowSize*opt.shadowSize;
@@ -532,10 +642,23 @@ async function start(){
  setScene();
  main=makeProgram(vertex,fragment);stage=makeProgram(floorVS,floorFS);
  pick=makeProgram(vertex,pickFS);pickFB=gl.createFramebuffer();pickTex=gl.createTexture();pickDepth=gl.createRenderbuffer();
-
+ ensureGraphics();
  shade=texture(shadows,opt.shadowSize,opt.shadowSize,true);
  await load(raw);
- hud.hidden=false;$('#mood').hidden=false;msg.hidden=true;
+ raw=null;bundle=null;
+ if(startup.failed)return;
+ startup.stage('first',96,'rendering');await paintBreak();
+ hud.hidden=false;$('#mood').hidden=false;
+ hud.style.visibility='hidden';$('#mood').style.visibility='hidden';
  setup();resize();
+ // Confirm one render before making the pet controls visible.
+ catMotion.frame(performance.now(),reduced.matches);
+ render();ensureGraphics();
+ if(!startup.complete())return;
+ hud.style.visibility='';$('#mood').style.visibility='';
 }
-addEventListener('DOMContentLoaded',()=>start().catch(e=>{console.error(e);msg.hidden=false;Dalin.loading(!gl?'webgl':'retry')}));
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();startup.fail('restore')});
+addEventListener('DOMContentLoaded',()=>start().catch(e=>{
+ console.error(e);
+ if(!startup.failed)startup.fail(e instanceof DownloadError?'network':'gpu',e?.message||e);
+}));
